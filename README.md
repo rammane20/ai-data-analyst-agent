@@ -156,14 +156,22 @@ python -m evals.run_eval --stdout             # Full 30 questions -> saves evals
 
 ---
 
+## Live Demo (Railway)
+
+- **Streamlit UI (Monochrome Edition):** https://ui-production-fca76b05.up.railway.app
+- **FastAPI Backend:** https://api-production-18056de9.up.railway.app
+- **Interactive API Docs:** https://api-production-18056de9.up.railway.app/docs
+
 ## Screenshots
 
-*(Add your screenshots after running the app locally and save them under `docs/screenshots/`.)*
+### Hero, Fixed Navbar, Live KPIs & 4-Stage Pipeline
+![AI Data Analyst Hero & Pipeline](docs/screenshots/linkedin_1_hero.png)
 
-- **Chat interface & chart output:** `docs/screenshots/chat_ui.png`
-- **Validated MongoDB pipeline expander:** `docs/screenshots/pipeline_used.png`
-- **Blocked unsafe query / read-only proof:** `docs/screenshots/security_guard.png`
-- **30-question evaluation summary:** `docs/screenshots/eval_report.png`
+### Security Architecture, Visual Showcase & Quick Prompts
+![Security & Visual Showcase](docs/screenshots/linkedin_2_showcase.png)
+
+### Live MongoDB Query, Monochrome Chart & Tabular Output
+![Live Query Result](docs/screenshots/linkedin_3_live_query.png)
 
 ---
 

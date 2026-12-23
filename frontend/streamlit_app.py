@@ -821,15 +821,16 @@ button[data-testid="stBaseButton-primary"]:hover {
   border-color: #e5e5e5 !important;
 }
 
-/* Monochrome Chat Avatars (remove default red/orange icons) */
+/* Monochrome Chat Avatars */
 [data-testid="stChatMessageAvatarUser"] {
-  background-color: #ffffff !important;
-  color: #000000 !important;
+  background-color: #171717 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
   border-radius: 9px !important;
 }
 [data-testid="stChatMessageAvatarUser"] svg {
-  fill: #000000 !important;
-  color: #000000 !important;
+  fill: #ffffff !important;
+  color: #ffffff !important;
 }
 [data-testid="stChatMessageAvatarAssistant"] {
   background-color: #171717 !important;
@@ -926,8 +927,10 @@ button[data-baseweb="tab"] {
 button[data-baseweb="tab"][aria-selected="true"] {
   color: #ffffff !important;
 }
-[data-baseweb="tab-highlight"] {
+div[data-baseweb="tab-highlight"],
+div[role="tablist"] [data-baseweb="tab-highlight"] {
   background-color: #ffffff !important;
+  height: 2px !important;
 }
 [data-baseweb="tab-border"] {
   background-color: rgba(255, 255, 255, 0.12) !important;
@@ -1091,10 +1094,21 @@ def render_chart(chart: dict) -> None:
         plot_bgcolor="#050505",
         font=dict(family="Inter, sans-serif", color="#FFFFFF", size=12),
         title=dict(font=dict(size=14, color="#FFFFFF"), x=0.01),
-        margin=dict(l=12, r=12, t=44, b=16),
-        height=355,
-        xaxis=dict(showgrid=False, linecolor="rgba(255,255,255,0.22)", tickfont=dict(color="#D4D4D4")),
-        yaxis=dict(gridcolor="rgba(255,255,255,0.10)", zeroline=False, tickfont=dict(color="#D4D4D4")),
+        margin=dict(l=52, r=18, t=48, b=72),
+        height=370,
+        xaxis=dict(
+            showgrid=False,
+            linecolor="rgba(255,255,255,0.22)",
+            tickfont=dict(color="#D4D4D4", size=11),
+            tickangle=-25,
+            automargin=True,
+        ),
+        yaxis=dict(
+            gridcolor="rgba(255,255,255,0.10)",
+            zeroline=False,
+            tickfont=dict(color="#D4D4D4", size=11),
+            automargin=True,
+        ),
         legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color="#FFFFFF")),
     )
     st.plotly_chart(fig, use_container_width=True, theme=None)
