@@ -1,399 +1,513 @@
-"""AI Data Analyst Agent - Premium Streamlit Analytics Cockpit.
+"""AI Data Analyst Agent - Monochrome Black & White Analytics Frontend.
 
 Run locally:  streamlit run frontend/streamlit_app.py
 On Railway:   BACKEND_URL is injected automatically from env vars.
 """
 from __future__ import annotations
 
+import base64
 import csv
 import html as _html
 import io
 import json
 import os
+from pathlib import Path
 
 import requests
 import streamlit as st
 
 BACKEND_DEFAULT = os.getenv("BACKEND_URL", "http://localhost:8000").strip().rstrip("/")
 AUTHOR = "Suyash Mauli Mane"
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 st.set_page_config(
-    page_title="AI Data Analyst · Read-Only MongoDB Copilot",
+    page_title="AI Data Analyst · Read-Only MongoDB",
     page_icon="◈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ------------------------------------------------------------------ Design System
-PREMIUM_CSS = """
+
+@st.cache_data(show_spinner=False)
+def _load_image_data_uri(filename: str) -> str:
+    """Return a base64 JPEG data URI for bundled monochrome assets."""
+    path = ASSETS_DIR / filename
+    if not path.is_file():
+        return ""
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
+
+
+HERO_BANNER_URI = _load_image_data_uri("hero_banner.jpg")
+SHIELD_URI = _load_image_data_uri("security_shield.jpg")
+
+# ------------------------------------------------------------------ Pure Monochrome Design System
+MONOCHROME_CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-:root {
-  --bg: #070b14;
-  --surface: rgba(15, 23, 42, 0.72);
-  --surface-strong: rgba(17, 24, 39, 0.92);
-  --border: rgba(148, 163, 184, 0.14);
-  --border-accent: rgba(99, 102, 241, 0.42);
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --indigo: #6366f1;
-  --cyan: #22d3ee;
-  --emerald: #10b981;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
-}
+:root {{
+  --bg: #000000;
+  --surface: #080808;
+  --surface-hover: #121212;
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.34);
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --dim: #737373;
+}}
 
-/* Global canvas & typography */
-html, body, [class*="css"] {
+/* Global pure black background & crisp white text */
+html, body, [class*="css"] {{
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-.stApp {
-  background:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 90% 0%, rgba(34, 211, 238, 0.10), transparent 55%),
-    var(--bg);
-  color: var(--text);
-}
-code, pre, .mono {
+  color: #ffffff;
+}}
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {{
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}}
+code, pre, .mono {{
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
-}
+}}
 
-/* Hide default chrome noise */
-#MainMenu { visibility: hidden; }
-footer { visibility: hidden; }
-header[data-testid="stHeader"] { background: transparent; }
+/* Clean header / chrome */
+#MainMenu {{ visibility: hidden; }}
+footer {{ visibility: hidden; }}
+header[data-testid="stHeader"] {{ background: #000000 !important; border-bottom: 1px solid rgba(255,255,255,0.06); }}
 
-/* Main container spacing */
-.block-container {
-  padding-top: 1.5rem;
+.block-container {{
+  padding-top: 1.4rem;
   padding-bottom: 5rem;
   max-width: 1220px;
-}
+}}
 
-/* Sidebar styling */
-section[data-testid="stSidebar"] {
-  background: linear-gradient(180deg, rgba(10, 15, 28, 0.98) 0%, rgba(7, 11, 20, 0.98) 100%);
+/* Pure black sidebar */
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] > div {{
+  background-color: #000000 !important;
   border-right: 1px solid var(--border);
-}
-section[data-testid="stSidebar"] .block-container {
-  padding-top: 1.25rem;
-}
+}}
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] div {{
+  color: #ffffff;
+}}
 
-/* Brand Header */
-.hero-header {
+/* Text contrast enforcement */
+h1, h2, h3, h4, h5, h6, p, li, label, span {{
+  color: #ffffff;
+}}
+
+/* Hero Banner with Nano Banana Monochrome Art */
+.hero-banner {{
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: #000000;
+  padding: 2.1rem 1.8rem;
+  margin-bottom: 1.15rem;
+  min-height: 176px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.1rem;
+}}
+.hero-bg-img {{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  opacity: 0.56;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+}}
+.hero-scrim {{
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.62) 48%, rgba(0,0,0,0.28) 100%);
+  pointer-events: none;
+}}
+.hero-content {{
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 1rem;
-  padding: 1.15rem 1.4rem;
-  margin-bottom: 1.1rem;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-}
-.hero-left { display: flex; align-items: center; gap: 0.95rem; }
-.brand-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--indigo) 0%, var(--cyan) 100%);
-  box-shadow: 0 0 24px rgba(99, 102, 241, 0.35);
-}
-.hero-title {
+}}
+.hero-title {{
   margin: 0;
-  font-size: 1.32rem;
+  font-size: 2rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-.hero-sub {
-  margin: 0.1rem 0 0 0;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-.pill-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
-.pill {
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  line-height: 1.1;
+}}
+.hero-sub {{
+  margin: 0.45rem 0 0 0;
+  font-size: 0.92rem;
+  color: #d4d4d4;
+  max-width: 580px;
+}}
+.pill-row {{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}}
+.pill {{
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.28rem 0.7rem;
+  gap: 0.4rem;
+  padding: 0.28rem 0.72rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  background: rgba(30, 41, 59, 0.75);
-  border: 1px solid var(--border);
-  color: #cbd5e1;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid var(--border-strong);
+  color: #ffffff;
   white-space: nowrap;
-}
-.pill-ok { border-color: rgba(16, 185, 129, 0.38); color: #6ee7b7; background: rgba(16, 185, 129, 0.10); }
-.pill-err { border-color: rgba(244, 63, 94, 0.38); color: #fda4af; background: rgba(244, 63, 94, 0.10); }
-.pill-accent { border-color: rgba(99, 102, 241, 0.38); color: #c7d2fe; background: rgba(99, 102, 241, 0.12); }
-.dot {
+}}
+.pill-muted {{
+  border-color: var(--border);
+  color: #d4d4d4;
+}}
+.dot {{
   width: 7px; height: 7px; border-radius: 50%; display: inline-block;
-}
-.dot-ok { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-.dot-err { background: var(--rose); box-shadow: 0 0 8px var(--rose); }
+}}
+.dot-online {{ background: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.9); }}
+.dot-offline {{ background: #525252; border: 1px solid #a3a3a3; }}
 
 /* KPI Strip */
-.kpi-grid {
+.kpi-grid {{
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.85rem;
   margin-bottom: 1.35rem;
-}
-@media (max-width: 820px) {
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.kpi-card {
-  padding: 0.9rem 1.05rem;
+}}
+@media (max-width: 820px) {{
+  .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+}}
+.kpi-card {{
+  padding: 0.95rem 1.1rem;
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(10px);
-}
-.kpi-label {
-  font-size: 0.72rem;
+}}
+.kpi-label {{
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-}
-.kpi-value {
-  margin-top: 0.28rem;
-  font-size: 1.45rem;
+}}
+.kpi-value {{
+  margin-top: 0.3rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  color: var(--text);
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
-}
-.kpi-hint {
-  margin-top: 0.15rem;
+}}
+.kpi-hint {{
+  margin-top: 0.16rem;
   font-size: 0.73rem;
-  color: #64748b;
-}
+  color: var(--dim);
+}}
 
-/* Answer Banner */
-.answer-card {
-  padding: 1rem 1.15rem;
-  margin-bottom: 0.8rem;
+/* Security Feature Strip (Empty State) */
+.security-card {{
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.15rem 1.3rem;
+  margin: 0.4rem auto 1.3rem auto;
+  max-width: 780px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}}
+.security-img {{
+  width: 76px;
+  height: 76px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.10), rgba(15, 23, 42, 0.85));
-  border: 1px solid var(--border-accent);
-  border-left: 3px solid var(--indigo);
+  object-fit: cover;
+  flex-shrink: 0;
+  mix-blend-mode: lighten;
+}}
+.security-title {{
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0 0 0.25rem 0;
+}}
+.security-desc {{
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.48;
+}}
+
+/* Welcome headline */
+.welcome-box {{
+  text-align: center;
+  padding: 0.6rem 1rem 0.4rem 1rem;
+}}
+.welcome-title {{
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  margin-bottom: 0.35rem;
+}}
+.welcome-sub {{
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 600px;
+  margin: 0 auto 0.9rem auto;
+}}
+
+/* Answer Card */
+.answer-card {{
+  padding: 1rem 1.15rem;
+  margin-bottom: 0.75rem;
+  border-radius: 12px;
+  background: #080808;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid #ffffff;
   font-size: 0.98rem;
   line-height: 1.55;
-  color: var(--text);
-}
-.answer-card-err {
-  background: linear-gradient(135deg, rgba(244, 63, 94, 0.10), rgba(15, 23, 42, 0.85));
-  border-color: rgba(244, 63, 94, 0.35);
-  border-left: 3px solid var(--rose);
-}
+  color: #ffffff;
+}}
+.answer-card-err {{
+  border-style: dashed;
+  border-left: 3px solid #a3a3a3;
+}}
 
 /* Telemetry Strip */
-.meta-strip {
+.meta-strip {{
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 0.55rem;
+  margin-top: 0.5rem;
   margin-bottom: 0.35rem;
-}
-.meta-chip {
+}}
+.meta-chip {{
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
   padding: 0.22rem 0.58rem;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.8);
+  background: #080808;
   border: 1px solid var(--border);
-  color: #cbd5e1;
-}
+  color: #e5e5e5;
+}}
 
-/* Data Table */
-.table-wrap {
+/* Monochrome Data Table */
+.table-wrap {{
   overflow-x: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: rgba(10, 15, 28, 0.78);
-}
-.pro-table {
+  background: #000000;
+}}
+.pro-table {{
   width: 100%;
   border-collapse: collapse;
   font-size: 0.86rem;
-}
-.pro-table thead th {
+}}
+.pro-table thead th {{
   text-align: left;
   padding: 0.68rem 0.9rem;
   font-size: 0.72rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
-  background: rgba(30, 41, 59, 0.55);
-  border-bottom: 1px solid var(--border);
-}
-.pro-table tbody td {
+  letter-spacing: 0.06em;
+  color: #a3a3a3;
+  background: #0a0a0a;
+  border-bottom: 1px solid var(--border-strong);
+}}
+.pro-table tbody td {{
   padding: 0.62rem 0.9rem;
-  color: #e2e8f0;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
-}
-.pro-table tbody tr:last-child td { border-bottom: none; }
-.pro-table tbody tr:hover { background: rgba(99, 102, 241, 0.08); }
-.num-col {
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}}
+.pro-table tbody tr:last-child td {{ border-bottom: none; }}
+.pro-table tbody tr:hover {{ background: #121212; }}
+.num-col {{
   text-align: right !important;
   font-variant-numeric: tabular-nums;
   font-family: 'JetBrains Mono', monospace;
-}
+}}
 
 /* Trace Timeline */
-.trace-item {
+.trace-item {{
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.65rem 0.8rem;
+  padding: 0.68rem 0.82rem;
   margin-bottom: 0.45rem;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.7);
+  background: #080808;
   border: 1px solid var(--border);
-}
-.trace-badge {
-  min-width: 24px;
+}}
+.trace-badge {{
+  min-width: 28px;
   height: 24px;
   border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   font-family: 'JetBrains Mono', monospace;
-}
-.trace-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-.trace-fail { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
-.trace-body { flex: 1; min-width: 0; }
-.trace-title { font-size: 0.84rem; font-weight: 600; color: var(--text); }
-.trace-detail { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; word-break: break-word; }
+}}
+.trace-ok {{ background: #ffffff; color: #000000 !important; }}
+.trace-fail {{ background: #1a1a1a; color: #ffffff !important; border: 1px solid #a3a3a3; }}
+.trace-body {{ flex: 1; min-width: 0; }}
+.trace-title {{ font-size: 0.84rem; font-weight: 600; color: #ffffff; }}
+.trace-detail {{ font-size: 0.78rem; color: #a3a3a3; margin-top: 0.15rem; word-break: break-word; }}
 
-/* Welcome Empty State */
-.welcome-box {
-  text-align: center;
-  padding: 1.4rem 1rem 0.8rem 1rem;
-}
-.welcome-title {
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  background: linear-gradient(90deg, #f8fafc 0%, #a5b4fc 55%, #67e8f9 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 0.35rem;
-}
-.welcome-sub {
-  color: var(--muted);
-  font-size: 0.92rem;
-  max-width: 600px;
-  margin: 0 auto 1.25rem auto;
-}
-
-/* Schema Pills in Sidebar */
-.schema-card {
-  padding: 0.65rem 0.75rem;
+/* Sidebar Schema Cards */
+.sidebar-brand {{
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin-bottom: 0.9rem;
+}}
+.sidebar-shield {{
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  mix-blend-mode: lighten;
+}}
+.schema-card {{
+  padding: 0.68rem 0.78rem;
   margin-bottom: 0.55rem;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.65);
+  background: #080808;
   border: 1px solid var(--border);
-}
-.schema-head {
+}}
+.schema-head {{
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--text);
+  color: #ffffff;
   margin-bottom: 0.35rem;
-}
-.schema-count {
+}}
+.schema-count {{
   font-size: 0.7rem;
   font-family: 'JetBrains Mono', monospace;
-  color: #a5b4fc;
-  background: rgba(99, 102, 241, 0.15);
+  color: #000000 !important;
+  background: #ffffff;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-}
-.field-chip {
+  font-weight: 600;
+}}
+.field-chip {{
   display: inline-block;
   font-size: 0.67rem;
   font-family: 'JetBrains Mono', monospace;
-  color: #94a3b8;
-  background: rgba(30, 41, 59, 0.7);
-  border: 1px solid rgba(148, 163, 184, 0.12);
+  color: #d4d4d4;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 5px;
   padding: 0.08rem 0.36rem;
   margin: 0.12rem 0.14rem 0 0;
-}
+}}
 
-/* Buttons polish */
-div.stButton > button {
-  border-radius: 11px !important;
+/* Buttons */
+div.stButton > button,
+div.stDownloadButton > button {{
+  border-radius: 10px !important;
   border: 1px solid var(--border) !important;
-  background: rgba(15, 23, 42, 0.78) !important;
-  color: #e2e8f0 !important;
+  background: #080808 !important;
+  color: #ffffff !important;
   font-size: 0.84rem !important;
   font-weight: 500 !important;
-  padding: 0.6rem 0.85rem !important;
-  transition: all 0.16s ease !important;
+  padding: 0.62rem 0.9rem !important;
+  transition: all 0.15s ease !important;
   text-align: left !important;
-}
-div.stButton > button:hover {
-  border-color: var(--border-accent) !important;
-  background: rgba(99, 102, 241, 0.14) !important;
+}}
+div.stButton > button:hover,
+div.stDownloadButton > button:hover {{
+  border-color: #ffffff !important;
+  background: #161616 !important;
   color: #ffffff !important;
-  transform: translateY(-1px);
-}
+}}
 
-/* Chat messages polish */
-div[data-testid="stChatMessage"] {
-  background: rgba(15, 23, 42, 0.46);
+/* Chat Messages */
+div[data-testid="stChatMessage"] {{
+  background: #060606 !important;
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 0.85rem 1rem;
+  padding: 0.9rem 1.05rem;
   margin-bottom: 0.8rem;
-}
+}}
 
-/* Tabs polish */
-button[data-baseweb="tab"] {
+/* Code blocks */
+pre, code {{
+  background: #0a0a0a !important;
+  color: #f5f5f5 !important;
+}}
+div[data-testid="stCode"] pre {{
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+}}
+
+/* Inputs & Chat bar */
+div[data-testid="stChatInput"],
+div[data-testid="stBottom"],
+div[data-testid="stBottom"] > div {{
+  background-color: #000000 !important;
+}}
+div[data-testid="stChatInput"] textarea,
+input[type="text"] {{
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 12px !important;
+}}
+
+/* Expanders & Tabs */
+div[data-testid="stExpander"] {{
+  background: #060606 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+}}
+button[data-baseweb="tab"] {{
   font-size: 0.82rem !important;
   font-weight: 600 !important;
-  color: #94a3b8 !important;
-}
-button[data-baseweb="tab"][aria-selected="true"] {
-  color: #e0e7ff !important;
-}
+  color: #a3a3a3 !important;
+}}
+button[data-baseweb="tab"][aria-selected="true"] {{
+  color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+}}
 
-/* Chat input bar */
-div[data-testid="stChatInput"] textarea {
-  border-radius: 12px !important;
-}
-
-.app-footer {
+/* Footer */
+.app-footer {{
   text-align: center;
   font-size: 0.75rem;
-  color: #64748b;
-  margin-top: 2rem;
+  color: #737373;
+  margin-top: 2.2rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
-}
+}}
 </style>
 """
-st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
+st.markdown(MONOCHROME_CSS, unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ Data Helpers
 STARTER_PROMPTS = [
@@ -461,7 +575,7 @@ def _format_cell(value) -> str:
 
 
 def _rows_to_html(rows: list[dict]) -> str:
-    """Render result rows as an XSS-safe styled HTML table (no pyarrow/pandas needed)."""
+    """Render result rows as an XSS-safe monochrome HTML table (no pyarrow/pandas)."""
     if not rows:
         return ""
     headers = list(rows[0].keys())
@@ -489,7 +603,6 @@ def _rows_to_html(rows: list[dict]) -> str:
 
 
 def _rows_to_csv(rows: list[dict]) -> str:
-    """Convert rows to CSV using stdlib only."""
     if not rows:
         return ""
     headers = list(rows[0].keys())
@@ -507,44 +620,44 @@ def render_chart(chart: dict) -> None:
     values = chart.get("values", [])
     title = chart.get("title", "")
     chart_type = chart.get("type", "bar")
-    palette = ["#6366f1", "#22d3ee", "#818cf8", "#38bdf8", "#a78bfa", "#34d399", "#f472b6", "#fbbf24"]
+    mono_palette = ["#FFFFFF", "#E5E5E5", "#C4C4C4", "#A3A3A3", "#858585", "#6B6B6B", "#525252", "#3D3D3D"]
 
     if chart_type == "pie":
-        fig = px.pie(names=labels, values=values, title=title, hole=0.48, color_discrete_sequence=palette)
-        fig.update_traces(textposition="inside", textinfo="percent+label")
+        fig = px.pie(names=labels, values=values, title=title, hole=0.5, color_discrete_sequence=mono_palette)
+        fig.update_traces(textposition="inside", textinfo="percent+label", textfont=dict(color="#000000"))
     elif chart_type == "line":
         fig = px.line(
             x=labels, y=values, title=title, markers=True,
             labels={"x": "", "y": ""},
-            color_discrete_sequence=["#22d3ee"],
+            color_discrete_sequence=["#FFFFFF"],
         )
-        fig.update_traces(line=dict(width=3), marker=dict(size=7, color="#6366f1", line=dict(width=1.5, color="#22d3ee")))
+        fig.update_traces(line=dict(width=2.5, color="#FFFFFF"), marker=dict(size=7, color="#000000", line=dict(width=2, color="#FFFFFF")))
     elif chart_type == "area":
         fig = px.area(
             x=labels, y=values, title=title,
             labels={"x": "", "y": ""},
-            color_discrete_sequence=["#6366f1"],
+            color_discrete_sequence=["#D4D4D4"],
         )
     else:
         fig = px.bar(
             x=labels, y=values, title=title,
             labels={"x": "", "y": ""},
             color=labels,
-            color_discrete_sequence=palette,
+            color_discrete_sequence=mono_palette,
         )
         fig.update_layout(showlegend=False)
         fig.update_traces(marker_line_width=0)
 
     fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(15,23,42,0.35)",
-        font=dict(family="Inter, sans-serif", color="#cbd5e1", size=12),
-        title=dict(font=dict(size=14, color="#f1f5f9"), x=0.01),
+        paper_bgcolor="#000000",
+        plot_bgcolor="#050505",
+        font=dict(family="Inter, sans-serif", color="#FFFFFF", size=12),
+        title=dict(font=dict(size=14, color="#FFFFFF"), x=0.01),
         margin=dict(l=12, r=12, t=44, b=16),
         height=355,
-        xaxis=dict(showgrid=False, linecolor="rgba(148,163,184,0.18)"),
-        yaxis=dict(gridcolor="rgba(148,163,184,0.12)", zeroline=False),
-        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color="#cbd5e1")),
+        xaxis=dict(showgrid=False, linecolor="rgba(255,255,255,0.22)", tickfont=dict(color="#D4D4D4")),
+        yaxis=dict(gridcolor="rgba(255,255,255,0.10)", zeroline=False, tickfont=dict(color="#D4D4D4")),
+        legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color="#FFFFFF")),
     )
     st.plotly_chart(fig, use_container_width=True, theme=None)
 
@@ -555,7 +668,6 @@ def render_result(result: dict, msg_idx: int) -> None:
     answer_text = _html.escape(result.get("answer") or "(no answer)")
     st.markdown(f'<div class="{card_cls}">{answer_text}</div>', unsafe_allow_html=True)
 
-    # Telemetry strip
     provider = _html.escape(str(result.get("provider", "?")))
     duration = int(result.get("duration_ms", 0))
     retries = int(result.get("retries", 0))
@@ -563,16 +675,16 @@ def render_result(result: dict, msg_idx: int) -> None:
     col_used = _html.escape(str(result.get("collection_used") or "-"))
     st.markdown(
         '<div class="meta-strip">'
-        f'<span class="meta-chip">⏱ {duration} ms</span>'
-        f'<span class="meta-chip">◈ {provider}</span>'
-        f'<span class="meta-chip">⛨ {blocked} blocked</span>'
-        f'<span class="meta-chip">↻ {retries} retries</span>'
-        f'<span class="meta-chip">◎ {col_used}</span>'
+        f'<span class="meta-chip">{duration} ms</span>'
+        f'<span class="meta-chip">LLM: {provider}</span>'
+        f'<span class="meta-chip">{blocked} blocked</span>'
+        f'<span class="meta-chip">{retries} retries</span>'
+        f'<span class="meta-chip">col: {col_used}</span>'
         "</div>",
         unsafe_allow_html=True,
     )
 
-    tab_viz, tab_pipe, tab_trace = st.tabs(["📊 Data & Chart", "🔍 Validated Pipeline", "🛠 Agent Trace"])
+    tab_viz, tab_pipe, tab_trace = st.tabs(["Data & Chart", "Validated Pipeline", "Agent Trace"])
 
     with tab_viz:
         table = result.get("table")
@@ -587,7 +699,7 @@ def render_result(result: dict, msg_idx: int) -> None:
             with c2:
                 st.markdown(_rows_to_html(table), unsafe_allow_html=True)
                 st.download_button(
-                    "⬇ Download CSV",
+                    "Download CSV",
                     data=_rows_to_csv(table),
                     file_name=f"analysis_{msg_idx}.csv",
                     mime="text/csv",
@@ -598,7 +710,7 @@ def render_result(result: dict, msg_idx: int) -> None:
         elif has_table:
             st.markdown(_rows_to_html(table), unsafe_allow_html=True)
             st.download_button(
-                "⬇ Download CSV",
+                "Download CSV",
                 data=_rows_to_csv(table),
                 file_name=f"analysis_{msg_idx}.csv",
                 mime="text/csv",
@@ -612,7 +724,10 @@ def render_result(result: dict, msg_idx: int) -> None:
     with tab_pipe:
         pipeline = result.get("pipeline_used")
         if pipeline:
-            st.caption(f"Executed read-only against collection **`{result.get('collection_used') or '?'}`** (guarded with allowlist + `$limit` + `maxTimeMS`).")
+            st.caption(
+                f"Executed read-only against collection **`{result.get('collection_used') or '?'}`** "
+                "(allowlist + nested validation + `$limit` + `maxTimeMS`)."
+            )
             st.code(json.dumps(pipeline, indent=2), language="json")
         else:
             st.caption("No aggregation pipeline was executed for this response.")
@@ -632,7 +747,7 @@ def render_result(result: dict, msg_idx: int) -> None:
             args_html = f'<div class="trace-detail mono">{_html.escape(args_str)}</div>' if args_str else ""
             st.markdown(
                 f'<div class="trace-item">'
-                f'<div class="trace-badge {badge_cls}">{step_no}·{symbol}</div>'
+                f'<div class="trace-badge {badge_cls}">{step_no}{symbol}</div>'
                 f'<div class="trace-body">'
                 f'<div class="trace-title mono">{tool_name}</div>'
                 f'<div class="trace-detail">{detail}</div>'
@@ -649,15 +764,19 @@ if "messages" not in st.session_state:
     st.session_state["messages"] = []
 
 with st.sidebar:
+    shield_html = (
+        f'<img src="{SHIELD_URI}" class="sidebar-shield" alt="Read-only database shield">'
+        if SHIELD_URI
+        else '<div style="font-size:1.5rem;">◈</div>'
+    )
     st.markdown(
-        '<div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.85rem;">'
-        '<div class="brand-mark" style="width:34px;height:34px;font-size:1rem;border-radius:9px;">◈</div>'
-        '<div><div style="font-weight:700;font-size:0.98rem;color:#f1f5f9;">Data Analyst</div>'
-        '<div style="font-size:0.72rem;color:#94a3b8;">Read-Only MongoDB Copilot</div></div></div>',
+        f'<div class="sidebar-brand">{shield_html}'
+        '<div><div style="font-weight:700;font-size:1rem;color:#ffffff;">Data Analyst</div>'
+        '<div style="font-size:0.72rem;color:#a3a3a3;">Read-Only MongoDB Guard</div></div></div>',
         unsafe_allow_html=True,
     )
 
-    with st.expander("⚙ Connection settings", expanded=False):
+    with st.expander("Connection settings", expanded=False):
         raw_url = st.text_input("Backend API URL", value=st.session_state["backend_url"])
         cleaned_url = raw_url.strip().rstrip("/")
         if cleaned_url != st.session_state["backend_url"]:
@@ -669,18 +788,18 @@ with st.sidebar:
 
     if online and health:
         st.markdown(
-            f'<div class="pill pill-ok" style="width:100%;justify-content:center;padding:0.42rem 0.7rem;margin-bottom:0.8rem;">'
-            f'<span class="dot dot-ok"></span> API Online · v{_html.escape(str(health.get("version", "?")))}'
-            f'</div>',
+            f'<div class="pill" style="width:100%;justify-content:center;padding:0.42rem 0.7rem;margin-bottom:0.8rem;">'
+            f'<span class="dot dot-online"></span> API Online · v{_html.escape(str(health.get("version", "?")))}'
+            f"</div>",
             unsafe_allow_html=True,
         )
         if "schema_cache" not in st.session_state:
             st.session_state["schema_cache"] = _fetch_schema(base_url)
     else:
         st.markdown(
-            '<div class="pill pill-err" style="width:100%;justify-content:center;padding:0.42rem 0.7rem;margin-bottom:0.5rem;">'
-            '<span class="dot dot-err"></span> Backend Offline'
-            '</div>',
+            '<div class="pill pill-muted" style="width:100%;justify-content:center;padding:0.42rem 0.7rem;margin-bottom:0.5rem;">'
+            '<span class="dot dot-offline"></span> Backend Offline'
+            "</div>",
             unsafe_allow_html=True,
         )
         if health_err:
@@ -688,11 +807,11 @@ with st.sidebar:
 
     col_a, col_b = st.columns(2)
     with col_a:
-        if st.button("＋ New chat", use_container_width=True):
+        if st.button("+ New chat", use_container_width=True):
             st.session_state["messages"] = []
             st.rerun()
     with col_b:
-        if st.button("↻ Refresh DB", use_container_width=True):
+        if st.button("↻ Refresh", use_container_width=True):
             st.session_state.pop("schema_cache", None)
             st.rerun()
 
@@ -708,7 +827,7 @@ with st.sidebar:
             st.markdown(
                 f'<div class="schema-card">'
                 f'<div class="schema-head"><span class="mono">{name}</span><span class="schema-count">{cnt}</span></div>'
-                f'<div>{chips}</div></div>',
+                f"<div>{chips}</div></div>",
                 unsafe_allow_html=True,
             )
     else:
@@ -729,27 +848,30 @@ with st.sidebar:
             except requests.RequestException as exc:
                 st.error(f"Seed failed: {exc}")
 
-# ------------------------------------------------------------------ Hero Header
+# ------------------------------------------------------------------ Hero Banner (with Nano Banana art)
 db_label = _html.escape(str((health or {}).get("db_mode", "offline")))
 llm_label = _html.escape(str((health or {}).get("llm_provider", "—")))
-status_pill = (
-    f'<span class="pill pill-ok"><span class="dot dot-ok"></span>{db_label}</span>'
-    if online
-    else '<span class="pill pill-err"><span class="dot dot-err"></span>offline</span>'
+dot_cls = "dot-online" if online else "dot-offline"
+hero_img_html = (
+    f'<img src="{HERO_BANNER_URI}" class="hero-bg-img" alt="Monochrome data analytics wave">'
+    if HERO_BANNER_URI
+    else ""
 )
 
 st.markdown(
-    '<div class="hero-header">'
-    '<div class="hero-left">'
-    '<div class="brand-mark">◈</div>'
+    f'<div class="hero-banner">'
+    f"{hero_img_html}"
+    '<div class="hero-scrim"></div>'
+    '<div class="hero-content">'
     '<div>'
     '<h1 class="hero-title">AI Data Analyst</h1>'
-    '<p class="hero-sub">Natural-language MongoDB intelligence with strict read-only pipeline guards</p>'
-    '</div></div>'
+    '<p class="hero-sub">Ask plain-English questions over MongoDB with schema discovery, nested read-only pipeline guards, and full execution transparency.</p>'
+    "</div></div>"
     '<div class="pill-row">'
-    f"{status_pill}"
-    f'<span class="pill pill-accent">LLM: {llm_label}</span>'
-    '<span class="pill">⛨ Read-Only Guard</span>'
+    f'<span class="pill"><span class="dot {dot_cls}"></span>{db_label}</span>'
+    f'<span class="pill pill-muted">LLM: {llm_label}</span>'
+    '<span class="pill pill-muted">Read-Only Guard Active</span>'
+    '<span class="pill pill-muted">Max 1 Retry</span>'
     "</div></div>",
     unsafe_allow_html=True,
 )
@@ -761,18 +883,27 @@ st.markdown(
     f'<div class="kpi-card"><div class="kpi-label">Orders</div><div class="kpi-value">{counts_map.get("orders", 0):,}</div><div class="kpi-hint">2024 – 2026 transactions</div></div>'
     f'<div class="kpi-card"><div class="kpi-label">Customers</div><div class="kpi-value">{counts_map.get("customers", 0):,}</div><div class="kpi-hint">Consumer · Corporate · SMB</div></div>'
     f'<div class="kpi-card"><div class="kpi-label">Products</div><div class="kpi-value">{counts_map.get("products", 0):,}</div><div class="kpi-hint">8 e-commerce categories</div></div>'
-    '<div class="kpi-card"><div class="kpi-label">Safety Cap</div><div class="kpi-value">100 / 5s</div><div class="kpi-hint">Max rows · maxTimeMS · 1 retry</div></div>'
+    '<div class="kpi-card"><div class="kpi-label">Safety Cap</div><div class="kpi-value">100 / 5s</div><div class="kpi-hint">Max rows · maxTimeMS</div></div>'
     "</div>",
     unsafe_allow_html=True,
 )
 
-# ------------------------------------------------------------------ Welcome Prompt Grid
+# ------------------------------------------------------------------ Empty State & Security Visual
 if not st.session_state["messages"]:
+    shield_card_img = (
+        f'<img src="{SHIELD_URI}" class="security-img" alt="Read-only database shield">'
+        if SHIELD_URI
+        else ""
+    )
     st.markdown(
         '<div class="welcome-box">'
         '<div class="welcome-title">Ask your database anything.</div>'
-        '<div class="welcome-sub">Every question produces a schema-grounded, validated read-only aggregation pipeline with visual charts, CSV export, and a full execution trace.</div>'
-        "</div>",
+        '<div class="welcome-sub">Every query is generated as JSON, recursively checked against our read-only stage allowlist, and returned with its exact validated pipeline.</div>'
+        "</div>"
+        f'<div class="security-card">{shield_card_img}'
+        '<div><p class="security-title">Defense-in-Depth Query Protection</p>'
+        '<p class="security-desc">Blocks <code>$out</code>, <code>$merge</code>, <code>$where</code>, <code>$function</code>, and <code>$accumulator</code> at every nesting depth. Allows <code>$lookup</code> / <code>$unionWith</code> only on allowlisted collections with enforced <code>$limit</code> and <code>maxTimeMS</code>.</p>'
+        "</div></div>",
         unsafe_allow_html=True,
     )
     row1 = st.columns(3, gap="small")
@@ -785,8 +916,7 @@ if not st.session_state["messages"]:
 
 # ------------------------------------------------------------------ Conversation History
 for idx, message in enumerate(st.session_state["messages"]):
-    avatar = "🧑" if message["role"] == "user" else "◈"
-    with st.chat_message(message["role"], avatar=avatar):
+    with st.chat_message(message["role"]):
         if message["role"] == "user":
             st.markdown(message["content"])
         else:
@@ -794,13 +924,13 @@ for idx, message in enumerate(st.session_state["messages"]):
 
 # ------------------------------------------------------------------ Input & Execution
 pending = st.session_state.pop("pending_question", None)
-user_input = pending or st.chat_input("Ask a question about revenue, orders, cities, channels, or products…")
+user_input = pending or st.chat_input("Ask about revenue, orders, cities, channels, or products…")
 
 if user_input and online:
     st.session_state["messages"].append({"role": "user", "content": user_input})
-    with st.chat_message("user", avatar="🧑"):
+    with st.chat_message("user"):
         st.markdown(user_input)
-    with st.chat_message("assistant", avatar="◈"):
+    with st.chat_message("assistant"):
         with st.spinner("Inspecting schema, validating pipeline & querying MongoDB…"):
             result = ask_backend(base_url, user_input)
         if result:
@@ -811,6 +941,6 @@ elif user_input and not online:
     st.warning("Backend API is currently offline. Check Connection settings in the sidebar.")
 
 st.markdown(
-    f'<div class="app-footer">AI Data Analyst Agent · Read-only MongoDB aggregation guard · Built by {_html.escape(AUTHOR)}</div>',
+    f'<div class="app-footer">AI Data Analyst Agent · Pure Monochrome Edition · Built by {_html.escape(AUTHOR)}</div>',
     unsafe_allow_html=True,
 )
