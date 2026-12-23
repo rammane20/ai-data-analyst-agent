@@ -760,12 +760,14 @@ h1, h2, h3, h4, h5, h6, p, li, label, span {
   margin: 0.12rem 0.14rem 0 0;
 }
 
-/* Primary/Secondary Button Polish */
-div.stButton > button,
-div.stDownloadButton > button {
+/* Primary/Secondary Button Polish (works with and without help= tooltip wrapper) */
+div.stButton button,
+div.stDownloadButton button,
+button[data-testid="stBaseButton-secondary"],
+button[data-testid="stBaseButton-secondaryFormSubmit"] {
   border-radius: 12px !important;
-  border: 1px solid var(--border) !important;
-  background: #080808 !important;
+  border: 1px solid var(--border-mid) !important;
+  background-color: #080808 !important;
   color: #ffffff !important;
   font-size: 0.83rem !important;
   font-weight: 500 !important;
@@ -777,36 +779,67 @@ div.stDownloadButton > button {
   transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
   text-align: left !important;
 }
-div.stButton > button p {
+div.stButton button p,
+div.stButton button span,
+div.stButton button div,
+div.stDownloadButton button p,
+div.stDownloadButton button span {
+  color: #ffffff !important;
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
   line-height: 1.42 !important;
   margin: 0 !important;
 }
-div.stButton > button:hover,
-div.stDownloadButton > button:hover {
+div.stButton button:hover,
+div.stDownloadButton button:hover,
+button[data-testid="stBaseButton-secondary"]:hover {
   border-color: #ffffff !important;
-  background: #161616 !important;
+  background-color: #161616 !important;
   color: #ffffff !important;
   transform: translateY(-1px);
 }
 /* Primary button (type="primary") = crisp inverted white CTA */
-div.stButton > button[kind="primary"] {
-  background: #ffffff !important;
+div.stButton button[kind="primary"],
+button[data-testid="stBaseButton-primary"] {
+  background-color: #ffffff !important;
   color: #000000 !important;
   border-color: #ffffff !important;
   font-weight: 600 !important;
   text-align: center !important;
 }
-div.stButton > button[kind="primary"] p,
-div.stButton > button[kind="primary"] span,
-div.stButton > button[kind="primary"] div {
+div.stButton button[kind="primary"] p,
+div.stButton button[kind="primary"] span,
+div.stButton button[kind="primary"] div,
+button[data-testid="stBaseButton-primary"] p,
+button[data-testid="stBaseButton-primary"] span {
   color: #000000 !important;
 }
-div.stButton > button[kind="primary"]:hover {
-  background: #e5e5e5 !important;
+div.stButton button[kind="primary"]:hover,
+button[data-testid="stBaseButton-primary"]:hover {
+  background-color: #e5e5e5 !important;
   border-color: #e5e5e5 !important;
+}
+
+/* Monochrome Chat Avatars (remove default red/orange icons) */
+[data-testid="stChatMessageAvatarUser"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 9px !important;
+}
+[data-testid="stChatMessageAvatarUser"] svg {
+  fill: #000000 !important;
+  color: #000000 !important;
+}
+[data-testid="stChatMessageAvatarAssistant"] {
+  background-color: #171717 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 9px !important;
+}
+[data-testid="stChatMessageAvatarAssistant"] svg {
+  fill: #ffffff !important;
+  color: #ffffff !important;
 }
 
 /* Chat Messages */
@@ -892,7 +925,12 @@ button[data-baseweb="tab"] {
 }
 button[data-baseweb="tab"][aria-selected="true"] {
   color: #ffffff !important;
-  border-bottom-color: #ffffff !important;
+}
+[data-baseweb="tab-highlight"] {
+  background-color: #ffffff !important;
+}
+[data-baseweb="tab-border"] {
+  background-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 /* Footer */
@@ -1402,7 +1440,7 @@ if user_input and online:
         if result:
             msg_idx = len(st.session_state["messages"])
             st.session_state["messages"].append({"role": "assistant", "content": result})
-            render_result(result, msg_idx=msg_idx)
+            st.rerun()
 elif user_input and not online:
     st.warning("Backend API is currently offline. Check Connection settings in the sidebar.")
 
