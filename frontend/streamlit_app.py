@@ -41,324 +41,530 @@ def _load_image_data_uri(filename: str) -> str:
 HERO_BANNER_URI = _load_image_data_uri("hero_banner.jpg")
 SHIELD_URI = _load_image_data_uri("security_shield.jpg")
 
-# ------------------------------------------------------------------ Pure Monochrome Design System
-MONOCHROME_CSS = f"""
+# ------------------------------------------------------------------ Monochrome Design System v2
+MONOCHROME_CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-:root {{
+:root {
   --bg: #000000;
-  --surface: #080808;
-  --surface-hover: #121212;
-  --border: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.34);
+  --surface: #070707;
+  --surface-elevated: #0d0d0d;
+  --surface-hover: #141414;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-mid: rgba(255, 255, 255, 0.22);
+  --border-strong: rgba(255, 255, 255, 0.42);
   --text: #ffffff;
+  --text-soft: #e5e5e5;
   --muted: #a3a3a3;
   --dim: #737373;
-}}
+  --nav-h: 58px;
+}
 
-/* Global pure black background & crisp white text */
-html, body, [class*="css"] {{
+/* Smooth scrolling + subtle architectural scrollbar */
+html {
+  scroll-behavior: smooth;
+}
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #000000; }
+::-webkit-scrollbar-thumb { background: #262626; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+/* Pure black canvas with ultra-faint architectural grid */
+html, body, [class*="css"] {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #ffffff;
-}}
+  color: var(--text);
+}
 .stApp,
 [data-testid="stAppViewContainer"],
-[data-testid="stMain"] {{
+[data-testid="stMain"] {
   background-color: #000000 !important;
-  color: #ffffff !important;
-}}
-code, pre, .mono {{
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px) !important;
+  background-size: 56px 56px !important;
+  color: var(--text) !important;
+}
+code, pre, .mono {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
-}}
+}
 
-/* Clean header / chrome */
-#MainMenu {{ visibility: hidden; }}
-footer {{ visibility: hidden; }}
-header[data-testid="stHeader"] {{ background: #000000 !important; border-bottom: 1px solid rgba(255,255,255,0.06); }}
+/* Hide Streamlit default footer/menu, keep sidebar toggle clickable inside top navbar */
+#MainMenu { visibility: hidden !important; }
+footer { visibility: hidden !important; }
+[data-testid="stToolbarActions"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"] {
+  display: none !important;
+}
+header[data-testid="stHeader"] {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  height: var(--nav-h) !important;
+  width: 64px !important;
+  background: transparent !important;
+  z-index: 1000002 !important;
+  display: flex !important;
+  align-items: center !important;
+  padding-left: 8px !important;
+}
+header[data-testid="stHeader"] button,
+[data-testid="collapsedControl"] button,
+[data-testid="stSidebarCollapseButton"] button {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 8px !important;
+}
+header[data-testid="stHeader"] button:hover,
+[data-testid="collapsedControl"] button:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: #ffffff !important;
+}
 
-.block-container {{
-  padding-top: 1.4rem;
-  padding-bottom: 5rem;
-  max-width: 1220px;
-}}
+/* Fixed full-width top navbar */
+.top-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  z-index: 1000000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.4rem 0 3.7rem;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: #ffffff !important;
+}
+.nav-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  mix-blend-mode: lighten;
+}
+.nav-wordmark {
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+.nav-sep {
+  color: #525252;
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+.nav-sub {
+  font-size: 0.78rem;
+  color: #a3a3a3;
+  font-family: 'JetBrains Mono', monospace;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+@media (max-width: 820px) {
+  .nav-links { display: none; }
+}
+.nav-link {
+  text-decoration: none !important;
+  color: #a3a3a3 !important;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.36rem 0.72rem;
+  border-radius: 8px;
+  transition: all 0.16s ease;
+  border: 1px solid transparent;
+}
+.nav-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  background: #0a0a0a;
+  border: 1px solid var(--border-mid);
+  color: #ffffff;
+  white-space: nowrap;
+}
+.nav-pill-ghost {
+  border-color: var(--border);
+  color: #a3a3a3;
+  font-weight: 500;
+}
 
-/* Pure black sidebar */
-section[data-testid="stSidebar"],
-section[data-testid="stSidebar"] > div {{
-  background-color: #000000 !important;
-  border-right: 1px solid var(--border);
-}}
+/* Main content pushed cleanly below fixed navbar */
+.block-container {
+  padding-top: calc(var(--nav-h) + 1.35rem) !important;
+  padding-bottom: 5.5rem !important;
+  max-width: 1200px !important;
+}
+
+/* Anchor scroll offsets so fixed navbar never hides section headers */
+.anchor-target {
+  scroll-margin-top: calc(var(--nav-h) + 18px);
+}
+
+/* Sidebar anchored cleanly below the fixed top navbar */
+section[data-testid="stSidebar"] {
+  top: var(--nav-h) !important;
+  height: calc(100vh - var(--nav-h)) !important;
+  background: #030303 !important;
+  border-right: 1px solid var(--border) !important;
+}
+section[data-testid="stSidebar"] > div {
+  background: #030303 !important;
+  padding-top: 1rem !important;
+}
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span,
 section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] div {{
+section[data-testid="stSidebar"] div {
   color: #ffffff;
-}}
+}
+hr {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  margin: 0.9rem 0 !important;
+}
 
-/* Text contrast enforcement */
-h1, h2, h3, h4, h5, h6, p, li, label, span {{
+/* General text contrast */
+h1, h2, h3, h4, h5, h6, p, li, label, span {
   color: #ffffff;
-}}
+}
 
-/* Hero Banner with Nano Banana Monochrome Art */
-.hero-banner {{
+/* Status dots */
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.dot-online { background: #ffffff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.95); }
+.dot-offline { background: #404040; border: 1px solid #a3a3a3; }
+
+/* Hero Banner */
+.hero-banner {
   position: relative;
   overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid var(--border);
+  border-radius: 18px;
+  border: 1px solid var(--border-mid);
   background-color: #000000;
-  padding: 2.1rem 1.8rem;
-  margin-bottom: 1.15rem;
-  min-height: 176px;
+  padding: 2.3rem 2rem;
+  margin-bottom: 1.2rem;
+  min-height: 188px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.1rem;
-}}
-.hero-bg-img {{
+  gap: 1.15rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 48px rgba(0, 0, 0, 0.7);
+}
+.hero-bg-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: right center;
-  opacity: 0.56;
+  opacity: 0.62;
   pointer-events: none;
   mix-blend-mode: lighten;
-}}
-.hero-scrim {{
+}
+.hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.62) 48%, rgba(0,0,0,0.28) 100%);
+  background: linear-gradient(90deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.72) 44%, rgba(0,0,0,0.22) 100%);
   pointer-events: none;
-}}
-.hero-content {{
+}
+.hero-kicker {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-}}
-.hero-title {{
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-  line-height: 1.1;
-}}
-.hero-sub {{
-  margin: 0.45rem 0 0 0;
-  font-size: 0.92rem;
-  color: #d4d4d4;
-  max-width: 580px;
-}}
-.pill-row {{
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: inline-flex;
   align-items: center;
-}}
-.pill {{
+  gap: 0.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+  margin-bottom: 0.45rem;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+.hero-title {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  line-height: 1.08;
+}
+.hero-sub {
+  margin: 0.55rem 0 0 0;
+  font-size: 0.94rem;
+  color: #d4d4d4;
+  line-height: 1.55;
+}
+.pill-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+.pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   padding: 0.28rem 0.72rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 500;
-  background: rgba(0, 0, 0, 0.75);
-  border: 1px solid var(--border-strong);
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--border-mid);
   color: #ffffff;
   white-space: nowrap;
-}}
-.pill-muted {{
+}
+.pill-muted {
   border-color: var(--border);
   color: #d4d4d4;
-}}
-.dot {{
-  width: 7px; height: 7px; border-radius: 50%; display: inline-block;
-}}
-.dot-online {{ background: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.9); }}
-.dot-offline {{ background: #525252; border: 1px solid #a3a3a3; }}
+}
 
 /* KPI Strip */
-.kpi-grid {{
+.kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
-  margin-bottom: 1.35rem;
-}}
-@media (max-width: 820px) {{
-  .kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
-}}
-.kpi-card {{
-  padding: 0.95rem 1.1rem;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 820px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kpi-card {
+  position: relative;
+  padding: 1.05rem 1.15rem;
   border-radius: 14px;
-  background: var(--surface);
+  background: linear-gradient(180deg, #0b0b0b 0%, #050505 100%);
   border: 1px solid var(--border);
-}}
-.kpi-label {{
-  font-size: 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+.kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kpi-label {
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
-}}
-.kpi-value {{
-  margin-top: 0.3rem;
-  font-size: 1.5rem;
+}
+.kpi-icon {
+  font-size: 0.85rem;
+  color: #737373;
+  font-family: 'JetBrains Mono', monospace;
+}
+.kpi-value {
+  margin-top: 0.42rem;
+  font-size: 1.68rem;
   font-weight: 700;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}}
-.kpi-hint {{
-  margin-top: 0.16rem;
-  font-size: 0.73rem;
+  letter-spacing: -0.025em;
+}
+.kpi-hint {
+  margin-top: 0.18rem;
+  font-size: 0.72rem;
   color: var(--dim);
-}}
+}
 
-/* Security Feature Strip (Empty State) */
-.security-card {{
+/* Section Label */
+.section-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+  margin-bottom: 0.55rem;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding: 1.15rem 1.3rem;
-  margin: 0.4rem auto 1.3rem auto;
-  max-width: 780px;
-  border-radius: 14px;
-  background: var(--surface);
+  gap: 0.5rem;
+}
+.section-eyebrow::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Defense-in-Depth Security Card */
+.security-card {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  padding: 1.2rem 1.4rem;
+  margin-bottom: 1.35rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0b0b0b 0%, #030303 100%);
   border: 1px solid var(--border);
-}}
-.security-img {{
-  width: 76px;
-  height: 76px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 640px) {
+  .security-card { flex-direction: column; align-items: flex-start; }
+}
+.security-img {
+  width: 82px;
+  height: 82px;
   border-radius: 12px;
   object-fit: cover;
   flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   mix-blend-mode: lighten;
-}}
-.security-title {{
-  font-size: 0.98rem;
+}
+.security-title {
+  font-size: 1rem;
   font-weight: 600;
   color: #ffffff;
-  margin: 0 0 0.25rem 0;
-}}
-.security-desc {{
+  margin: 0 0 0.28rem 0;
+  letter-spacing: -0.01em;
+}
+.security-desc {
   font-size: 0.84rem;
-  color: var(--muted);
+  color: #a3a3a3;
   margin: 0;
-  line-height: 1.48;
-}}
-
-/* Welcome headline */
-.welcome-box {{
-  text-align: center;
-  padding: 0.6rem 1rem 0.4rem 1rem;
-}}
-.welcome-title {{
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: #ffffff;
-  margin-bottom: 0.35rem;
-}}
-.welcome-sub {{
-  color: var(--muted);
-  font-size: 0.9rem;
-  max-width: 600px;
-  margin: 0 auto 0.9rem auto;
-}}
-
-/* Answer Card */
-.answer-card {{
-  padding: 1rem 1.15rem;
-  margin-bottom: 0.75rem;
-  border-radius: 12px;
-  background: #080808;
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid #ffffff;
-  font-size: 0.98rem;
   line-height: 1.55;
-  color: #ffffff;
-}}
-.answer-card-err {{
-  border-style: dashed;
-  border-left: 3px solid #a3a3a3;
-}}
-
-/* Telemetry Strip */
-.meta-strip {{
+}
+.security-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.5rem;
-  margin-bottom: 0.35rem;
-}}
-.meta-chip {{
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+.sec-tag {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.67rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e5e5e5;
+}
+
+/* Answer Card */
+.answer-card {
+  padding: 1.05rem 1.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: 12px;
+  background: #0a0a0a;
+  border: 1px solid var(--border-mid);
+  border-left: 3px solid #ffffff;
+  font-size: 0.98rem;
+  line-height: 1.58;
+  color: #ffffff;
+}
+.answer-card-err {
+  border-style: dashed;
+  border-left: 3px solid #a3a3a3;
+}
+
+/* Telemetry Strip */
+.meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.45rem;
+  margin-bottom: 0.4rem;
+}
+.meta-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.71rem;
   padding: 0.22rem 0.58rem;
-  border-radius: 8px;
+  border-radius: 999px;
   background: #080808;
   border: 1px solid var(--border);
-  color: #e5e5e5;
-}}
+  color: #d4d4d4;
+}
 
 /* Monochrome Data Table */
-.table-wrap {{
+.table-wrap {
   overflow-x: auto;
   border-radius: 12px;
   border: 1px solid var(--border);
   background: #000000;
-}}
-.pro-table {{
+}
+.pro-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
-}}
-.pro-table thead th {{
+  font-size: 0.85rem;
+}
+.pro-table thead th {
   text-align: left;
-  padding: 0.68rem 0.9rem;
-  font-size: 0.72rem;
+  padding: 0.7rem 0.92rem;
+  font-size: 0.69rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: #a3a3a3;
   background: #0a0a0a;
-  border-bottom: 1px solid var(--border-strong);
-}}
-.pro-table tbody td {{
-  padding: 0.62rem 0.9rem;
+  border-bottom: 1px solid var(--border-mid);
+}
+.pro-table tbody td {
+  padding: 0.62rem 0.92rem;
   color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}}
-.pro-table tbody tr:last-child td {{ border-bottom: none; }}
-.pro-table tbody tr:hover {{ background: #121212; }}
-.num-col {{
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.pro-table tbody tr:last-child td { border-bottom: none; }
+.pro-table tbody tr:hover { background: #121212; }
+.num-col {
   text-align: right !important;
   font-variant-numeric: tabular-nums;
   font-family: 'JetBrains Mono', monospace;
-}}
+}
 
 /* Trace Timeline */
-.trace-item {{
+.trace-item {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 0.68rem 0.82rem;
+  padding: 0.68rem 0.84rem;
   margin-bottom: 0.45rem;
   border-radius: 10px;
   background: #080808;
   border: 1px solid var(--border);
-}}
-.trace-badge {{
+}
+.trace-badge {
   min-width: 28px;
   height: 24px;
   border-radius: 7px;
@@ -368,143 +574,181 @@ h1, h2, h3, h4, h5, h6, p, li, label, span {{
   font-size: 0.72rem;
   font-weight: 700;
   font-family: 'JetBrains Mono', monospace;
-}}
-.trace-ok {{ background: #ffffff; color: #000000 !important; }}
-.trace-fail {{ background: #1a1a1a; color: #ffffff !important; border: 1px solid #a3a3a3; }}
-.trace-body {{ flex: 1; min-width: 0; }}
-.trace-title {{ font-size: 0.84rem; font-weight: 600; color: #ffffff; }}
-.trace-detail {{ font-size: 0.78rem; color: #a3a3a3; margin-top: 0.15rem; word-break: break-word; }}
+}
+.trace-ok { background: #ffffff; color: #000000 !important; }
+.trace-fail { background: #171717; color: #ffffff !important; border: 1px solid #a3a3a3; }
+.trace-body { flex: 1; min-width: 0; }
+.trace-title { font-size: 0.83rem; font-weight: 600; color: #ffffff; }
+.trace-detail { font-size: 0.77rem; color: #a3a3a3; margin-top: 0.16rem; word-break: break-word; }
 
-/* Sidebar Schema Cards */
-.sidebar-brand {{
+/* Sidebar Brand & Schema Cards */
+.sidebar-brand {
   display: flex;
   align-items: center;
   gap: 0.72rem;
-  margin-bottom: 0.9rem;
-}}
-.sidebar-shield {{
-  width: 44px;
-  height: 44px;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-shield {
+  width: 42px;
+  height: 42px;
   border-radius: 10px;
   object-fit: cover;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-mid);
   mix-blend-mode: lighten;
-}}
-.schema-card {{
-  padding: 0.68rem 0.78rem;
+}
+.schema-card {
+  padding: 0.7rem 0.8rem;
   margin-bottom: 0.55rem;
   border-radius: 10px;
   background: #080808;
   border: 1px solid var(--border);
-}}
-.schema-head {{
+  transition: border-color 0.16s ease;
+}
+.schema-card:hover {
+  border-color: var(--border-mid);
+}
+.schema-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-weight: 600;
   color: #ffffff;
-  margin-bottom: 0.35rem;
-}}
-.schema-count {{
-  font-size: 0.7rem;
+  margin-bottom: 0.36rem;
+}
+.schema-count {
+  font-size: 0.68rem;
   font-family: 'JetBrains Mono', monospace;
   color: #000000 !important;
   background: #ffffff;
-  padding: 0.1rem 0.45rem;
+  padding: 0.09rem 0.44rem;
   border-radius: 999px;
   font-weight: 600;
-}}
-.field-chip {{
+}
+.field-chip {
   display: inline-block;
-  font-size: 0.67rem;
+  font-size: 0.66rem;
   font-family: 'JetBrains Mono', monospace;
   color: #d4d4d4;
   background: #121212;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 5px;
   padding: 0.08rem 0.36rem;
   margin: 0.12rem 0.14rem 0 0;
-}}
+}
 
-/* Buttons */
+/* Primary/Secondary Button Polish */
 div.stButton > button,
-div.stDownloadButton > button {{
-  border-radius: 10px !important;
+div.stDownloadButton > button {
+  border-radius: 12px !important;
   border: 1px solid var(--border) !important;
   background: #080808 !important;
   color: #ffffff !important;
-  font-size: 0.84rem !important;
+  font-size: 0.83rem !important;
   font-weight: 500 !important;
-  padding: 0.62rem 0.9rem !important;
-  transition: all 0.15s ease !important;
+  padding: 0.68rem 0.95rem !important;
+  min-height: 44px;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
   text-align: left !important;
-}}
+}
 div.stButton > button:hover,
-div.stDownloadButton > button:hover {{
+div.stDownloadButton > button:hover {
   border-color: #ffffff !important;
   background: #161616 !important;
   color: #ffffff !important;
-}}
+  transform: translateY(-1px);
+}
+/* Primary button (type="primary") = crisp inverted white CTA */
+div.stButton > button[kind="primary"] {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+}
+div.stButton > button[kind="primary"] p,
+div.stButton > button[kind="primary"] span,
+div.stButton > button[kind="primary"] div {
+  color: #000000 !important;
+}
+div.stButton > button[kind="primary"]:hover {
+  background: #e5e5e5 !important;
+  border-color: #e5e5e5 !important;
+}
 
 /* Chat Messages */
-div[data-testid="stChatMessage"] {{
-  background: #060606 !important;
+div[data-testid="stChatMessage"] {
+  background: rgba(7, 7, 7, 0.92) !important;
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 0.9rem 1.05rem;
-  margin-bottom: 0.8rem;
-}}
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 0.85rem;
+}
 
 /* Code blocks */
-pre, code {{
+pre, code {
   background: #0a0a0a !important;
   color: #f5f5f5 !important;
-}}
-div[data-testid="stCode"] pre {{
+}
+div[data-testid="stCode"] pre {
   border: 1px solid var(--border) !important;
   border-radius: 10px !important;
-}}
+}
 
-/* Inputs & Chat bar */
-div[data-testid="stChatInput"],
+/* Floating monochrome bottom chat input dock */
 div[data-testid="stBottom"],
-div[data-testid="stBottom"] > div {{
-  background-color: #000000 !important;
-}}
+div[data-testid="stBottom"] > div {
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.92) 38%, #000000 100%) !important;
+}
+div[data-testid="stChatInput"] {
+  background-color: #080808 !important;
+  border: 1px solid var(--border-mid) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+}
+div[data-testid="stChatInput"]:focus-within {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.8);
+}
 div[data-testid="stChatInput"] textarea,
-input[type="text"] {{
-  background-color: #0a0a0a !important;
+input[type="text"] {
+  background-color: transparent !important;
   color: #ffffff !important;
-  border: 1px solid var(--border-strong) !important;
-  border-radius: 12px !important;
-}}
+}
+input[type="text"] {
+  background-color: #0a0a0a !important;
+  border: 1px solid var(--border-mid) !important;
+  border-radius: 10px !important;
+}
 
 /* Expanders & Tabs */
-div[data-testid="stExpander"] {{
+div[data-testid="stExpander"] {
   background: #060606 !important;
   border: 1px solid var(--border) !important;
   border-radius: 10px !important;
-}}
-button[data-baseweb="tab"] {{
+}
+button[data-baseweb="tab"] {
   font-size: 0.82rem !important;
   font-weight: 600 !important;
-  color: #a3a3a3 !important;
-}}
-button[data-baseweb="tab"][aria-selected="true"] {{
+  color: #737373 !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
   color: #ffffff !important;
   border-bottom-color: #ffffff !important;
-}}
+}
 
 /* Footer */
-.app-footer {{
+.app-footer {
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: #737373;
-  margin-top: 2.2rem;
+  margin-top: 2.4rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
-}}
+  font-family: 'JetBrains Mono', monospace;
+}
 </style>
 """
 st.markdown(MONOCHROME_CSS, unsafe_allow_html=True)
@@ -623,7 +867,7 @@ def render_chart(chart: dict) -> None:
     mono_palette = ["#FFFFFF", "#E5E5E5", "#C4C4C4", "#A3A3A3", "#858585", "#6B6B6B", "#525252", "#3D3D3D"]
 
     if chart_type == "pie":
-        fig = px.pie(names=labels, values=values, title=title, hole=0.5, color_discrete_sequence=mono_palette)
+        fig = px.pie(names=labels, values=values, title=title, hole=0.52, color_discrete_sequence=mono_palette)
         fig.update_traces(textposition="inside", textinfo="percent+label", textfont=dict(color="#000000"))
     elif chart_type == "line":
         fig = px.line(
@@ -757,57 +1001,69 @@ def render_result(result: dict, msg_idx: int) -> None:
             )
 
 
-# ------------------------------------------------------------------ Sidebar Cockpit
+# ------------------------------------------------------------------ Session & Health Check
 if "backend_url" not in st.session_state:
     st.session_state["backend_url"] = BACKEND_DEFAULT
 if "messages" not in st.session_state:
     st.session_state["messages"] = []
 
+base_url = st.session_state["backend_url"]
+online, health, health_err = _fetch_health(base_url)
+if online and health and "schema_cache" not in st.session_state:
+    st.session_state["schema_cache"] = _fetch_schema(base_url)
+
+version_str = _html.escape(str((health or {}).get("version", "1.0.0")))
+db_label = _html.escape(str((health or {}).get("db_mode", "offline")))
+llm_label = _html.escape(str((health or {}).get("llm_provider", "—")))
+dot_cls = "dot-online" if online else "dot-offline"
+status_text = "ONLINE" if online else "OFFLINE"
+
+# ------------------------------------------------------------------ Fixed Top Navbar
+nav_logo_html = (
+    f'<img src="{SHIELD_URI}" class="nav-logo" alt="Data Analyst">'
+    if SHIELD_URI
+    else '<span style="font-size:1rem;">◈</span>'
+)
+st.markdown(
+    f'<nav class="top-navbar">'
+    f'<a href="#overview" class="nav-brand">'
+    f"{nav_logo_html}"
+    f'<span class="nav-wordmark">DATA ANALYST</span>'
+    f'<span class="nav-sep">/</span>'
+    f'<span class="nav-sub">workspace</span>'
+    f"</a>"
+    f'<div class="nav-links">'
+    f'<a href="#overview" class="nav-link">Overview</a>'
+    f'<a href="#metrics" class="nav-link">Metrics</a>'
+    f'<a href="#security" class="nav-link">Security</a>'
+    f'<a href="#queries" class="nav-link">Queries</a>'
+    f"</div>"
+    f'<div class="nav-right">'
+    f'<span class="nav-pill"><span class="dot {dot_cls}"></span>{status_text}</span>'
+    f'<span class="nav-pill nav-pill-ghost">LLM:{llm_label}</span>'
+    f'<span class="nav-pill nav-pill-ghost">v{version_str}</span>'
+    f"</div>"
+    f"</nav>",
+    unsafe_allow_html=True,
+)
+
+# ------------------------------------------------------------------ Sidebar Cockpit
 with st.sidebar:
     shield_html = (
         f'<img src="{SHIELD_URI}" class="sidebar-shield" alt="Read-only database shield">'
         if SHIELD_URI
-        else '<div style="font-size:1.5rem;">◈</div>'
+        else '<div style="font-size:1.4rem;">◈</div>'
     )
     st.markdown(
         f'<div class="sidebar-brand">{shield_html}'
-        '<div><div style="font-weight:700;font-size:1rem;color:#ffffff;">Data Analyst</div>'
-        '<div style="font-size:0.72rem;color:#a3a3a3;">Read-Only MongoDB Guard</div></div></div>',
+        '<div><div style="font-weight:700;font-size:0.95rem;color:#ffffff;letter-spacing:-0.01em;">Data Analyst</div>'
+        '<div style="font-size:0.7rem;color:#a3a3a3;font-family:JetBrains Mono,monospace;">READ-ONLY GUARD</div></div></div>',
         unsafe_allow_html=True,
     )
 
-    with st.expander("Connection settings", expanded=False):
-        raw_url = st.text_input("Backend API URL", value=st.session_state["backend_url"])
-        cleaned_url = raw_url.strip().rstrip("/")
-        if cleaned_url != st.session_state["backend_url"]:
-            st.session_state["backend_url"] = cleaned_url
-            st.session_state.pop("schema_cache", None)
-
-    base_url = st.session_state["backend_url"]
-    online, health, health_err = _fetch_health(base_url)
-
-    if online and health:
-        st.markdown(
-            f'<div class="pill" style="width:100%;justify-content:center;padding:0.42rem 0.7rem;margin-bottom:0.8rem;">'
-            f'<span class="dot dot-online"></span> API Online · v{_html.escape(str(health.get("version", "?")))}'
-            f"</div>",
-            unsafe_allow_html=True,
-        )
-        if "schema_cache" not in st.session_state:
-            st.session_state["schema_cache"] = _fetch_schema(base_url)
-    else:
-        st.markdown(
-            '<div class="pill pill-muted" style="width:100%;justify-content:center;padding:0.42rem 0.7rem;margin-bottom:0.5rem;">'
-            '<span class="dot dot-offline"></span> Backend Offline'
-            "</div>",
-            unsafe_allow_html=True,
-        )
-        if health_err:
-            st.caption(f"Error: {health_err[:120]}")
-
     col_a, col_b = st.columns(2)
     with col_a:
-        if st.button("+ New chat", use_container_width=True):
+        if st.button("+ New chat", type="primary", use_container_width=True):
             st.session_state["messages"] = []
             st.rerun()
     with col_b:
@@ -815,8 +1071,18 @@ with st.sidebar:
             st.session_state.pop("schema_cache", None)
             st.rerun()
 
+    with st.expander("Connection settings", expanded=False):
+        raw_url = st.text_input("Backend API URL", value=st.session_state["backend_url"])
+        cleaned_url = raw_url.strip().rstrip("/")
+        if cleaned_url != st.session_state["backend_url"]:
+            st.session_state["backend_url"] = cleaned_url
+            st.session_state.pop("schema_cache", None)
+            st.rerun()
+        if not online and health_err:
+            st.caption(f"Error: {health_err[:120]}")
+
     st.divider()
-    st.markdown('<div class="kpi-label" style="margin-bottom:0.45rem;">Allowlisted Schema</div>', unsafe_allow_html=True)
+    st.markdown('<div class="kpi-label" style="margin-bottom:0.5rem;">Allowlisted Schema</div>', unsafe_allow_html=True)
     schema_cols = st.session_state.get("schema_cache") or []
     if schema_cols:
         for sc in schema_cols:
@@ -848,10 +1114,7 @@ with st.sidebar:
             except requests.RequestException as exc:
                 st.error(f"Seed failed: {exc}")
 
-# ------------------------------------------------------------------ Hero Banner (with Nano Banana art)
-db_label = _html.escape(str((health or {}).get("db_mode", "offline")))
-llm_label = _html.escape(str((health or {}).get("llm_provider", "—")))
-dot_cls = "dot-online" if online else "dot-offline"
+# ------------------------------------------------------------------ Overview / Hero Banner
 hero_img_html = (
     f'<img src="{HERO_BANNER_URI}" class="hero-bg-img" alt="Monochrome data analytics wave">'
     if HERO_BANNER_URI
@@ -859,18 +1122,19 @@ hero_img_html = (
 )
 
 st.markdown(
+    '<div id="overview" class="anchor-target"></div>'
     f'<div class="hero-banner">'
     f"{hero_img_html}"
     '<div class="hero-scrim"></div>'
     '<div class="hero-content">'
-    '<div>'
+    '<div class="hero-kicker">◈ Read-Only MongoDB Intelligence</div>'
     '<h1 class="hero-title">AI Data Analyst</h1>'
-    '<p class="hero-sub">Ask plain-English questions over MongoDB with schema discovery, nested read-only pipeline guards, and full execution transparency.</p>'
-    "</div></div>"
+    '<p class="hero-sub">Natural-language questions compiled into validated, timeout-bounded MongoDB aggregation pipelines — with live charts, CSV export, and full query auditability.</p>'
+    "</div>"
     '<div class="pill-row">'
     f'<span class="pill"><span class="dot {dot_cls}"></span>{db_label}</span>'
     f'<span class="pill pill-muted">LLM: {llm_label}</span>'
-    '<span class="pill pill-muted">Read-Only Guard Active</span>'
+    '<span class="pill pill-muted">Nested Guard Active</span>'
     '<span class="pill pill-muted">Max 1 Retry</span>'
     "</div></div>",
     unsafe_allow_html=True,
@@ -879,16 +1143,17 @@ st.markdown(
 # ------------------------------------------------------------------ Live KPI Strip
 counts_map = {c["name"]: int(c.get("doc_count", 0)) for c in schema_cols}
 st.markdown(
+    '<div id="metrics" class="anchor-target"></div>'
     '<div class="kpi-grid">'
-    f'<div class="kpi-card"><div class="kpi-label">Orders</div><div class="kpi-value">{counts_map.get("orders", 0):,}</div><div class="kpi-hint">2024 – 2026 transactions</div></div>'
-    f'<div class="kpi-card"><div class="kpi-label">Customers</div><div class="kpi-value">{counts_map.get("customers", 0):,}</div><div class="kpi-hint">Consumer · Corporate · SMB</div></div>'
-    f'<div class="kpi-card"><div class="kpi-label">Products</div><div class="kpi-value">{counts_map.get("products", 0):,}</div><div class="kpi-hint">8 e-commerce categories</div></div>'
-    '<div class="kpi-card"><div class="kpi-label">Safety Cap</div><div class="kpi-value">100 / 5s</div><div class="kpi-hint">Max rows · maxTimeMS</div></div>'
+    f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Orders</span><span class="kpi-icon">↗</span></div><div class="kpi-value">{counts_map.get("orders", 0):,}</div><div class="kpi-hint">2024 – 2026 transactions</div></div>'
+    f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Customers</span><span class="kpi-icon">◎</span></div><div class="kpi-value">{counts_map.get("customers", 0):,}</div><div class="kpi-hint">Consumer · Corporate · SMB</div></div>'
+    f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Products</span><span class="kpi-icon">◈</span></div><div class="kpi-value">{counts_map.get("products", 0):,}</div><div class="kpi-hint">8 e-commerce categories</div></div>'
+    '<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Safety Cap</span><span class="kpi-icon">⛨</span></div><div class="kpi-value">100 / 5s</div><div class="kpi-hint">Max rows · maxTimeMS</div></div>'
     "</div>",
     unsafe_allow_html=True,
 )
 
-# ------------------------------------------------------------------ Empty State & Security Visual
+# ------------------------------------------------------------------ Security Card & Starter Prompts
 if not st.session_state["messages"]:
     shield_card_img = (
         f'<img src="{SHIELD_URI}" class="security-img" alt="Read-only database shield">'
@@ -896,14 +1161,22 @@ if not st.session_state["messages"]:
         else ""
     )
     st.markdown(
-        '<div class="welcome-box">'
-        '<div class="welcome-title">Ask your database anything.</div>'
-        '<div class="welcome-sub">Every query is generated as JSON, recursively checked against our read-only stage allowlist, and returned with its exact validated pipeline.</div>'
-        "</div>"
+        '<div id="security" class="anchor-target"></div>'
+        '<div class="section-eyebrow">Security Architecture</div>'
         f'<div class="security-card">{shield_card_img}'
         '<div><p class="security-title">Defense-in-Depth Query Protection</p>'
-        '<p class="security-desc">Blocks <code>$out</code>, <code>$merge</code>, <code>$where</code>, <code>$function</code>, and <code>$accumulator</code> at every nesting depth. Allows <code>$lookup</code> / <code>$unionWith</code> only on allowlisted collections with enforced <code>$limit</code> and <code>maxTimeMS</code>.</p>'
-        "</div></div>",
+        '<p class="security-desc">Every LLM-generated JSON pipeline is recursively inspected before touching MongoDB. Unsafe operators are blocked at every nesting depth and bounded with strict execution limits.</p>'
+        '<div class="security-tags">'
+        '<span class="sec-tag">BLOCK: $out</span>'
+        '<span class="sec-tag">BLOCK: $merge</span>'
+        '<span class="sec-tag">BLOCK: $where</span>'
+        '<span class="sec-tag">BLOCK: $function</span>'
+        '<span class="sec-tag">BLOCK: $accumulator</span>'
+        '<span class="sec-tag">ALLOWLIST: $lookup / $unionWith</span>'
+        '<span class="sec-tag">maxTimeMS: 5000</span>'
+        "</div></div></div>"
+        '<div id="queries" class="anchor-target"></div>'
+        '<div class="section-eyebrow">Quick Analytical Prompts</div>',
         unsafe_allow_html=True,
     )
     row1 = st.columns(3, gap="small")
@@ -913,6 +1186,8 @@ if not st.session_state["messages"]:
         with col:
             if st.button(f"{tag}  ·  {short}\n\n{full_q}", key=f"starter_{idx}", use_container_width=True):
                 st.session_state["pending_question"] = full_q
+else:
+    st.markdown('<div id="queries" class="anchor-target"></div><div class="section-eyebrow">Conversation</div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ Conversation History
 for idx, message in enumerate(st.session_state["messages"]):
@@ -941,6 +1216,6 @@ elif user_input and not online:
     st.warning("Backend API is currently offline. Check Connection settings in the sidebar.")
 
 st.markdown(
-    f'<div class="app-footer">AI Data Analyst Agent · Pure Monochrome Edition · Built by {_html.escape(AUTHOR)}</div>',
+    f'<div class="app-footer">AI Data Analyst Agent · Fixed-Navbar Monochrome Edition · Built by {_html.escape(AUTHOR)}</div>',
     unsafe_allow_html=True,
 )
