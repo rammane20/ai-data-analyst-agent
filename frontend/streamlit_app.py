@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import html as _html
 import json
+import os
 
 import requests
 import streamlit as st
 
-BACKEND_DEFAULT = "http://localhost:8000"
+BACKEND_DEFAULT = os.getenv("BACKEND_URL", "http://localhost:8000").strip().rstrip("/")
 AUTHOR = "Suyash Mauli Mane"
 
 st.set_page_config(page_title="AI Data Analyst Agent", page_icon="📊", layout="wide")
