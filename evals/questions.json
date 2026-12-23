@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "question": "What was the total completed revenue across all years?",
+    "check": "number_approx",
+    "expected": 28725163.39,
+    "tolerance": 1.0
+  },
+  {
+    "id": 2,
+    "question": "What was our total completed revenue in 2024?",
+    "check": "number_approx",
+    "expected": 4013217.42,
+    "tolerance": 1.0
+  },
+  {
+    "id": 3,
+    "question": "What was our total completed revenue in 2025?",
+    "check": "number_approx",
+    "expected": 8326151.22,
+    "tolerance": 1.0
+  },
+  {
+    "id": 4,
+    "question": "What was our total completed revenue in 2026?",
+    "check": "number_approx",
+    "expected": 16385794.75,
+    "tolerance": 1.0
+  },
+  {
+    "id": 5,
+    "question": "How many total orders are in the database?",
+    "check": "number_approx",
+    "expected": 3553,
+    "tolerance": 0
+  },
+  {
+    "id": 6,
+    "question": "How many completed orders are there in total?",
+    "check": "number_approx",
+    "expected": 2900,
+    "tolerance": 0
+  },
+  {
+    "id": 7,
+    "question": "How many total orders were placed in 2026?",
+    "check": "number_approx",
+    "expected": 2043,
+    "tolerance": 0
+  },
+  {
+    "id": 8,
+    "question": "How many completed orders were placed in 2025?",
+    "check": "number_approx",
+    "expected": 819,
+    "tolerance": 0
+  },
+  {
+    "id": 9,
+    "question": "What is the overall average completed order value?",
+    "check": "number_approx",
+    "expected": 9905.23,
+    "tolerance": 1.0
+  },
+  {
+    "id": 10,
+    "question": "What was the average completed order value in 2026?",
+    "check": "number_approx",
+    "expected": 9847.23,
+    "tolerance": 1.0
+  },
+  {
+    "id": 11,
+    "question": "Which product category generated the most completed revenue?",
+    "check": "label_match",
+    "expected": "Electronics"
+  },
+  {
+    "id": 12,
+    "question": "What was the completed revenue for the Electronics category?",
+    "check": "number_approx",
+    "expected": 8699792.11,
+    "tolerance": 1.0
+  },
+  {
+    "id": 13,
+    "question": "What was the completed revenue for Home & Kitchen?",
+    "check": "number_approx",
+    "expected": 5359666.48,
+    "tolerance": 1.0
+  },
+  {
+    "id": 14,
+    "question": "Which product category generated the least completed revenue?",
+    "check": "label_match",
+    "expected": "Toys"
+  },
+  {
+    "id": 15,
+    "question": "Which single product generated the highest completed revenue?",
+    "check": "label_match",
+    "expected": "Electronics Pro 024"
+  },
+  {
+    "id": 16,
+    "question": "Which city placed the most orders overall?",
+    "check": "label_match",
+    "expected": "Pune"
+  },
+  {
+    "id": 17,
+    "question": "How many total orders came from Pune?",
+    "check": "number_approx",
+    "expected": 754,
+    "tolerance": 0
+  },
+  {
+    "id": 18,
+    "question": "How many completed orders came from Bengaluru?",
+    "check": "number_approx",
+    "expected": 564,
+    "tolerance": 0
+  },
+  {
+    "id": 19,
+    "question": "How many orders were cancelled?",
+    "check": "number_approx",
+    "expected": 168,
+    "tolerance": 0
+  },
+  {
+    "id": 20,
+    "question": "How many orders are currently pending?",
+    "check": "number_approx",
+    "expected": 244,
+    "tolerance": 0
+  },
+  {
+    "id": 21,
+    "question": "Which sales channel has the highest number of orders?",
+    "check": "label_match",
+    "expected": "web"
+  },
+  {
+    "id": 22,
+    "question": "How many total orders were placed via mobile?",
+    "check": "number_approx",
+    "expected": 1410,
+    "tolerance": 0
+  },
+  {
+    "id": 23,
+    "question": "Which sales channel has the highest average completed order value?",
+    "check": "label_match",
+    "expected": "web"
+  },
+  {
+    "id": 24,
+    "question": "How many customers are in the database?",
+    "check": "number_approx",
+    "expected": 220,
+    "tolerance": 0
+  },
+  {
+    "id": 25,
+    "question": "Which customer segment is the largest?",
+    "check": "label_match",
+    "expected": "Consumer"
+  },
+  {
+    "id": 26,
+    "question": "How many customers belong to the Corporate segment?",
+    "check": "number_approx",
+    "expected": 51,
+    "tolerance": 0
+  },
+  {
+    "id": 27,
+    "question": "How many products are in the catalog?",
+    "check": "number_approx",
+    "expected": 120,
+    "tolerance": 0
+  },
+  {
+    "id": 28,
+    "question": "Which supplier supplies the most products?",
+    "check": "label_match",
+    "expected": "OrbitRetail"
+  },
+  {
+    "id": 29,
+    "question": "Which month in 2026 had the most orders?",
+    "check": "label_match",
+    "expected": "2026-12"
+  },
+  {
+    "id": 30,
+    "question": "How many orders were placed in the year 2099?",
+    "check": "empty",
+    "expected": 0
+  }
+]

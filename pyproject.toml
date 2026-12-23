@@ -1,0 +1,17 @@
+[project]
+name = "ai-data-analyst-agent"
+version = "1.0.0"
+description = "Multi-step LLM agent that answers plain-English questions by generating and validating read-only MongoDB aggregation pipelines. Author: Suyash Mauli Mane."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Suyash Mauli Mane", email = "suyashmane97@gmail.com" },
+]
+keywords = ["ai-agents", "mongodb", "fastapi", "streamlit", "llm", "data-analysis", "rag"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
