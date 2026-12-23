@@ -144,12 +144,19 @@ header[data-testid="stHeader"] button:hover,
   border-bottom: 1px solid var(--border);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
 }
-.nav-brand {
+.nav-brand,
+.nav-brand:hover,
+.nav-brand:visited,
+.nav-brand * {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  text-decoration: none;
+  text-decoration: none !important;
   color: #ffffff !important;
+}
+.nav-brand span {
+  display: inline !important;
+  text-decoration: none !important;
 }
 .nav-logo {
   width: 26px;
@@ -762,10 +769,20 @@ div.stDownloadButton > button {
   color: #ffffff !important;
   font-size: 0.83rem !important;
   font-weight: 500 !important;
-  padding: 0.68rem 0.95rem !important;
+  padding: 0.72rem 0.95rem !important;
   min-height: 44px;
+  height: auto !important;
+  white-space: normal !important;
+  line-height: 1.42 !important;
   transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1) !important;
   text-align: left !important;
+}
+div.stButton > button p {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  line-height: 1.42 !important;
+  margin: 0 !important;
 }
 div.stButton > button:hover,
 div.stDownloadButton > button:hover {
@@ -813,26 +830,51 @@ div[data-testid="stCode"] pre {
 
 /* Floating monochrome bottom chat input dock */
 div[data-testid="stBottom"],
-div[data-testid="stBottom"] > div {
+div[data-testid="stBottom"] > div,
+div[data-testid="stBottomBlockContainer"] {
   background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.92) 38%, #000000 100%) !important;
 }
+div[data-testid="stChatInput"],
+div[data-testid="stChatInput"] > div,
+div[data-testid="stChatInput"] form,
+div[data-testid="stChatInput"] [data-baseweb="textarea"],
+div[data-testid="stChatInput"] [data-baseweb="base-input"] {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
 div[data-testid="stChatInput"] {
-  background-color: #080808 !important;
   border: 1px solid var(--border-mid) !important;
   border-radius: 14px !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
 }
 div[data-testid="stChatInput"]:focus-within {
   border-color: #ffffff !important;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.85);
 }
-div[data-testid="stChatInput"] textarea,
-input[type="text"] {
-  background-color: transparent !important;
+div[data-testid="stChatInput"] textarea {
+  background-color: #0a0a0a !important;
   color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+div[data-testid="stChatInput"] textarea::placeholder {
+  color: #8a8a8a !important;
+  opacity: 1 !important;
+}
+div[data-testid="stChatInputSubmitButton"] button,
+button[data-testid="stChatInputSubmitButton"] {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+  border-radius: 9px !important;
+}
+div[data-testid="stChatInputSubmitButton"] button svg,
+button[data-testid="stChatInputSubmitButton"] svg {
+  fill: #000000 !important;
+  color: #000000 !important;
 }
 input[type="text"] {
   background-color: #0a0a0a !important;
+  color: #ffffff !important;
   border: 1px solid var(--border-mid) !important;
   border-radius: 10px !important;
 }
@@ -1333,7 +1375,7 @@ if not st.session_state["messages"]:
     for idx, (tag, short, full_q) in enumerate(STARTER_PROMPTS):
         col = row1[idx] if idx < 3 else row2[idx - 3]
         with col:
-            if st.button(f"{tag}  ·  {short}\n\n{full_q}", key=f"starter_{idx}", use_container_width=True):
+            if st.button(f"{tag} · {short}", key=f"starter_{idx}", help=full_q, use_container_width=True):
                 st.session_state["pending_question"] = full_q
 else:
     st.markdown('<div id="queries" class="anchor-target"></div><div class="section-eyebrow">Conversation</div>', unsafe_allow_html=True)
