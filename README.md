@@ -164,14 +164,7 @@ python -m evals.run_eval --stdout             # Full 30 questions -> saves evals
 
 ## Screenshots
 
-### Hero, Fixed Navbar, Live KPIs & 4-Stage Pipeline
-![AI Data Analyst Hero & Pipeline](docs/screenshots/linkedin_1_hero.png)
-
-### Security Architecture, Visual Showcase & Quick Prompts
-![Security & Visual Showcase](docs/screenshots/linkedin_2_showcase.png)
-
-### Live MongoDB Query, Monochrome Chart & Tabular Output
-![Live Query Result](docs/screenshots/linkedin_3_live_query.png)
+Screenshots are not stored in the repository. View the live application directly at https://ui-production-fca76b05.up.railway.app.
 
 ---
 
