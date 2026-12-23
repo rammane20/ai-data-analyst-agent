@@ -40,6 +40,9 @@ def _load_image_data_uri(filename: str) -> str:
 
 HERO_BANNER_URI = _load_image_data_uri("hero_banner.jpg")
 SHIELD_URI = _load_image_data_uri("security_shield.jpg")
+PIPELINE_FLOW_URI = _load_image_data_uri("pipeline_flow.jpg")
+GROWTH_CHART_URI = _load_image_data_uri("growth_chart.jpg")
+AI_CORE_URI = _load_image_data_uri("ai_core.jpg")
 
 # ------------------------------------------------------------------ Monochrome Design System v2
 MONOCHROME_CSS = """
@@ -427,6 +430,117 @@ h1, h2, h3, h4, h5, h6, p, li, label, span {
   flex: 1;
   height: 1px;
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* Architecture Pipeline Flow Card */
+.flow-card {
+  padding: 1.25rem 1.4rem 1.15rem 1.4rem;
+  margin-bottom: 1.35rem;
+  border-radius: 16px;
+  background: #050505;
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.flow-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 0.9rem auto;
+  mix-blend-mode: lighten;
+}
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding-top: 0.85rem;
+}
+@media (max-width: 720px) {
+  .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.flow-step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: #737373;
+}
+.flow-step-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-top: 0.18rem;
+}
+.flow-step-desc {
+  font-size: 0.74rem;
+  color: #a3a3a3;
+  margin-top: 0.15rem;
+  line-height: 1.42;
+}
+
+/* 2-Column Visual Feature Showcase */
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 1.4rem;
+}
+@media (max-width: 760px) {
+  .showcase-grid { grid-template-columns: 1fr; }
+}
+.showcase-card {
+  border-radius: 16px;
+  background: linear-gradient(180deg, #0a0a0a 0%, #030303 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+.showcase-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-mid);
+}
+.showcase-media {
+  background: #000000;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.showcase-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+}
+.showcase-media-contain img {
+  object-fit: contain;
+  padding: 0.65rem;
+}
+.showcase-body {
+  padding: 1rem 1.15rem 1.1rem 1.15rem;
+}
+.showcase-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a3a3a3;
+}
+.showcase-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin: 0.25rem 0 0.28rem 0;
+}
+.showcase-desc {
+  font-size: 0.81rem;
+  color: #a3a3a3;
+  margin: 0;
+  line-height: 1.5;
 }
 
 /* Defense-in-Depth Security Card */
@@ -1035,6 +1149,7 @@ st.markdown(
     f'<div class="nav-links">'
     f'<a href="#overview" class="nav-link">Overview</a>'
     f'<a href="#metrics" class="nav-link">Metrics</a>'
+    f'<a href="#architecture" class="nav-link">Architecture</a>'
     f'<a href="#security" class="nav-link">Security</a>'
     f'<a href="#queries" class="nav-link">Queries</a>'
     f"</div>"
@@ -1160,7 +1275,31 @@ if not st.session_state["messages"]:
         if SHIELD_URI
         else ""
     )
+    flow_img = (
+        f'<img src="{PIPELINE_FLOW_URI}" class="flow-img" alt="4-stage AI analytics pipeline">'
+        if PIPELINE_FLOW_URI
+        else ""
+    )
+    core_img = (
+        f'<img src="{AI_CORE_URI}" alt="AI reasoning core">'
+        if AI_CORE_URI
+        else ""
+    )
+    chart_img = (
+        f'<img src="{GROWTH_CHART_URI}" alt="Monochrome wireframe growth chart">'
+        if GROWTH_CHART_URI
+        else ""
+    )
     st.markdown(
+        '<div id="architecture" class="anchor-target"></div>'
+        '<div class="section-eyebrow">How It Works · 4-Stage Pipeline</div>'
+        f'<div class="flow-card">{flow_img}'
+        '<div class="flow-steps">'
+        '<div><div class="flow-step-num">01 / INPUT</div><div class="flow-step-title">Plain-English Question</div><div class="flow-step-desc">Ask revenue, order, city, channel, or product questions.</div></div>'
+        '<div><div class="flow-step-num">02 / DISCOVER</div><div class="flow-step-title">Schema Inspection</div><div class="flow-step-desc">Reads real field names & types from allowlisted collections.</div></div>'
+        '<div><div class="flow-step-num">03 / PROTECT</div><div class="flow-step-title">Recursive Guard</div><div class="flow-step-desc">Validates every stage & nested pipeline, adds $limit & maxTimeMS.</div></div>'
+        '<div><div class="flow-step-num">04 / DELIVER</div><div class="flow-step-title">Chart & Audit Trail</div><div class="flow-step-desc">Returns answer, table, CSV export, and exact pipeline_used.</div></div>'
+        "</div></div>"
         '<div id="security" class="anchor-target"></div>'
         '<div class="section-eyebrow">Security Architecture</div>'
         f'<div class="security-card">{shield_card_img}'
@@ -1175,6 +1314,16 @@ if not st.session_state["messages"]:
         '<span class="sec-tag">ALLOWLIST: $lookup / $unionWith</span>'
         '<span class="sec-tag">maxTimeMS: 5000</span>'
         "</div></div></div>"
+        '<div class="showcase-grid">'
+        f'<div class="showcase-card"><div class="showcase-media showcase-media-contain">{core_img}</div>'
+        '<div class="showcase-body"><div class="showcase-kicker">◈ Reasoning Core</div>'
+        '<div class="showcase-title">Provider-Agnostic Planning</div>'
+        '<p class="showcase-desc">Swap cleanly between deterministic mock, Google Gemini, or local Ollama via .env. Surfaces JSON parse errors and retries once on failure.</p></div></div>'
+        f'<div class="showcase-card"><div class="showcase-media">{chart_img}</div>'
+        '<div class="showcase-body"><div class="showcase-kicker">↗ Analytics Output</div>'
+        '<div class="showcase-title">Live Visuals & Export</div>'
+        '<p class="showcase-desc">High-contrast monochrome Plotly charts, tabular numeric tables with XSS escaping, one-click CSV download, and full MongoDB pipeline JSON.</p></div></div>'
+        "</div>"
         '<div id="queries" class="anchor-target"></div>'
         '<div class="section-eyebrow">Quick Analytical Prompts</div>',
         unsafe_allow_html=True,
